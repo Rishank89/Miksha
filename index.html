@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miksha | The Pastel Protocol</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pastel-purple: #E0C3FC;
+            --pastel-blue: #B9FBC0;
+            --pastel-pink: #FBF8CC;
+            --bg-light: #F8F9FA;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1f9 100%);
+            color: #4A4A4A;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+            min-height: 100vh;
+        }
+
+        h1, h2 { font-family: 'Poppins', sans-serif; color: #5a4b81; }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 32px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Cat Button Styling */
+        .cat-btn {
+            background: white;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border-radius: 24px;
+            border: 2px solid transparent;
+        }
+
+        .cat-btn:hover {
+            box-shadow: 0 15px 30px rgba(188, 150, 255, 0.25);
+            border-color: var(--pastel-purple);
+        }
+
+        .cat-btn-icon {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .cat-btn:hover .cat-btn-icon {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Custom Cursor */
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #5a4b81;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        #cursor-glow {
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, rgba(188, 150, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Loading Animation */
+        #loader {
+            background: #fdfcfb;
+            z-index: 100;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #E0C3FC;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .dot:nth-child(2) { animation-delay: 0.2s; background: #B9FBC0; }
+        .dot:nth-child(3) { animation-delay: 0.4s; background: #FBF8CC; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.3); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Cat Mascot */
+        #cat-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 100px;
+            z-index: 50;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .cat-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .page-section {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .page-section.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.3;
+            animation: float-bg 20s infinite alternate;
+        }
+
+        @keyframes float-bg {
+            from { transform: translate(0, 0); }
+            to { transform: translate(100px, 50px); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-glow"></div>
+
+    <div class="orb w-96 h-96 bg-purple-200 -top-20 -left-20"></div>
+    <div class="orb w-80 h-80 bg-yellow-100 bottom-0 right-0" style="animation-delay: -5s;"></div>
+
+    <!-- Loader -->
+    <div id="loader" class="fixed inset-0 flex flex-col items-center justify-center space-y-6">
+        <div class="flex gap-3">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        <p class="text-xs tracking-[0.3em] uppercase text-purple-400 font-semibold">Initializing curiosity...</p>
+    </div>
+
+    <!-- Persistent Cat Mascot -->
+    <div id="cat-container" onclick="handleCatClick()">
+        <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" alt="Mascot" class="cat-img">
+        <div id="cat-bubble" class="absolute -top-10 left-0 glass px-4 py-2 text-xs opacity-0 transition-all duration-300 whitespace-nowrap pointer-events-none text-purple-700 font-medium">
+            Meow?
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 w-full max-w-2xl text-center">
+        
+        <!-- HERO -->
+        <section id="hero" class="page-section active flex-col items-center">
+            <span class="text-purple-400 font-bold tracking-widest uppercase text-xs mb-4 block">Manipur &bull; Digital Whisper</span>
+            <h1 class="text-4xl md:text-6xl font-bold mb-12 leading-tight">
+                You found this, <span class="text-purple-500">Miksha</span>.<br>
+                That’s actually quite interesting.
+            </h1>
+            <button onmouseover="evade(this)" onclick="navigate('step1')" class="cat-btn glass shadow-sm group">
+                <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                <span class="font-semibold">Continue… if you're not boring</span>
+            </button>
+        </section>
+
+        <!-- STEP 1 -->
+        <section id="step1" class="page-section flex-col items-center">
+            <h2 class="text-3xl font-semibold mb-14">Quick test. No pressure.</h2>
+            <div class="flex flex-col md:flex-row gap-8 w-full justify-center">
+                <button onmouseover="evade(this)" onclick="navigate('tease')" class="cat-btn glass group">
+                    <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                    <span class="font-semibold">I’m interesting</span>
+                </button>
+                <button onmouseover="evade(this)" onclick="navigate('tease')" class="cat-btn glass group">
+                    <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                    <span class="font-semibold">I’ll prove it</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TEASE -->
+        <section id="tease" class="page-section flex-col items-center">
+            <div id="tease-content" class="space-y-10">
+                <p class="text-2xl md:text-3xl font-light italic text-gray-500 leading-relaxed">
+                    "I don’t usually make pages for just anyone."
+                </p>
+                <div id="curiosity-reveal" class="hidden space-y-8">
+                    <p class="text-lg text-purple-400 font-bold tracking-widest uppercase">This isn’t random.</p>
+                    <p class="text-2xl font-semibold text-gray-700">I just thought you might be someone worth knowing.</p>
+                    <button onmouseover="evade(this)" onclick="navigate('final')" class="cat-btn glass mx-auto mt-4 group">
+                        <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                        <span class="font-semibold">What else?</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL -->
+        <section id="final" class="page-section flex-col items-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12">So… upgrade from ‘hi’ to an actual conversation?</h2>
+            <div class="flex flex-col md:flex-row gap-8 mb-12">
+                <button onmouseover="evade(this)" onclick="finalResponse('maybe')" class="cat-btn glass px-14 group">
+                    <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                    <span class="font-semibold">Maybe 👀</span>
+                </button>
+                <button onmouseover="evade(this)" onclick="finalResponse('convince')" class="cat-btn glass px-14 group">
+                    <img src="https://cdn.vectorstock.com/i/500p/03/69/cute-cat-black-kitten-face-head-silhouette-funny-vector-38510369.jpg" class="cat-btn-icon rounded-full" alt="cat">
+                    <span class="font-semibold">Convince me</span>
+                </button>
+            </div>
+            
+            <div id="final-content" class="opacity-0 transition-all duration-1000 transform translate-y-10">
+                <div class="flex justify-center gap-4 mb-6">
+                    <img src="https://tse1.mm.bing.net/th/id/OIP.TjaaBFjzbi9wBiJkc5yu8AHaHK?pid=ImgDet&w=191&h=184&c=7&o=7&rm=3" class="w-24 h-24 rounded-full border-2 border-purple-200 shadow-lg">
+                    <img src="https://tse2.mm.bing.net/th/id/OIP.MgUSnWKE0tZkwtWtjJuqRQAAAA?pid=ImgDet&w=191&h=191&c=7&o=7&rm=3" class="w-24 h-24 rounded-full border-2 border-purple-200 shadow-lg">
+                </div>
+                <p id="response-text" class="text-2xl text-purple-600 font-semibold mb-4"></p>
+                <div class="glass p-8 rounded-3xl inline-block max-w-md">
+                    <p class="text-lg text-gray-600 leading-relaxed italic mb-4">
+                        Even my imaginary cat thinks we should talk more. <br>
+                        <span class="text-purple-400 font-bold">And he’s very selective.</span>
+                    </p>
+                    <hr class="border-purple-100 my-4">
+                    <p class="text-md text-purple-500 font-medium">
+                        Just a quick question: are rosogolla and your cheeks rishtedar in any janam? 
+                        <br><span class="text-xs opacity-70">Answer in dm.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const dot = document.getElementById('cursor-dot');
+        const glow = document.getElementById('cursor-glow');
+        window.addEventListener('mousemove', (e) => {
+            dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                glow.style.left = (e.clientX - 25) + 'px'; glow.style.top = (e.clientY - 25) + 'px';
+            }, 50);
+        });
+
+        // Dramatic Button Evade Logic
+        const evadedButtons = new Set();
+        function evade(btn) {
+            if (!evadedButtons.has(btn)) {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                
+                // Jump very far
+                const randomX = (Math.random() - 0.5) * (vw * 0.7);
+                const randomY = (Math.random() - 0.5) * (vh * 0.5);
+                
+                btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+                evadedButtons.add(btn);
+                
+                // Cat feedback
+                const bubble = document.getElementById('cat-bubble');
+                const catLines = ["Too slow!", "Catch me!", "Meow-hahaha!", "Paws-itively fast!"];
+                bubble.innerText = catLines[Math.floor(Math.random() * catLines.length)];
+                bubble.style.opacity = '1';
+                setTimeout(() => bubble.style.opacity = '0', 1200);
+            }
+        }
+
+        function navigate(sectionId) {
+            const current = document.querySelector('.page-section.active');
+            const next = document.getElementById(sectionId);
+            
+            evadedButtons.clear();
+            
+            current.classList.remove('active');
+            const cat = document.getElementById('cat-container');
+            cat.style.transform = 'scale(1.2) rotate(-5deg)';
+            setTimeout(() => cat.style.transform = 'scale(1) rotate(0deg)', 500);
+
+            setTimeout(() => {
+                current.style.display = 'none';
+                next.style.display = 'flex';
+                setTimeout(() => {
+                    next.classList.add('active');
+                    if(sectionId === 'tease') runTeaseSequence();
+                }, 50);
+            }, 600);
+        }
+
+        function runTeaseSequence() {
+            setTimeout(() => {
+                document.getElementById('curiosity-reveal').classList.remove('hidden');
+                document.getElementById('curiosity-reveal').classList.add('animate-in', 'fade-in', 'duration-1000');
+            }, 2000);
+        }
+
+        function finalResponse(choice) {
+            const container = document.getElementById('final-content');
+            const txt = document.getElementById('response-text');
+            txt.innerText = (choice === 'maybe') ? "Fair. I respect the mystery, Miksha." : "Challenge accepted. Step 1: you reply.";
+            
+            container.classList.remove('opacity-0', 'translate-y-10');
+            container.classList.add('opacity-100', 'translate-y-0');
+            document.getElementById('cat-container').style.opacity = '0.3';
+        }
+
+        let catClicks = 0;
+        function handleCatClick() {
+            catClicks++;
+            const bubble = document.getElementById('cat-bubble');
+            bubble.style.opacity = '1';
+            bubble.style.transform = 'translateY(-10px)';
+            
+            if(catClicks === 1) bubble.innerText = "Watching you...";
+            else if(catClicks === 2) bubble.innerText = "Still watching...";
+            else {
+                bubble.innerText = "Okay, you're curious. I like that.";
+                bubble.classList.add('text-purple-600', 'font-bold');
+            }
+            setTimeout(() => { 
+                if(catClicks < 3) {
+                    bubble.style.opacity = '0'; 
+                    bubble.style.transform = 'translateY(0)';
+                }
+            }, 2000);
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 2500);
+        };
+    </script>
+</body>
+</html>
